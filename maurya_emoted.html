@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAURYA – Free Fire Emotes</title>
+  <style>
+    :root{
+      --bg:#0b0f1a; --card:#141a2e; --accent:#ffb703; --neon:#00f5d4; --danger:#ff4d4d; --text:#e6e9ff;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto}
+    body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1f2a5a33,transparent),var(--bg);color:var(--text)}
+    .hidden{display:none}
+    .center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+    .panel{background:linear-gradient(180deg,#18214a, #0f1430);border-radius:18px;box-shadow:0 20px 60px #0008;padding:22px;width:100%;max-width:420px}
+    h1,h2{margin:0 0 12px}
+    .glow{color:var(--accent);text-shadow:0 0 18px #ffb70366}
+    input,button,textarea{width:100%;padding:14px;border-radius:14px;border:1px solid #2b356e;background:#0f1430;color:var(--text);outline:none}
+    button{background:linear-gradient(135deg,var(--accent),#ffd166);color:#1b1b1b;font-weight:700;border:none}
+    button.secondary{background:#0f1430;color:var(--text);border:1px dashed #2b356e}
+    .err{color:var(--danger);margin-top:8px}
+    header{position:sticky;top:0;background:#0b0f1ae6;backdrop-filter:blur(8px);padding:12px 16px;border-bottom:1px solid #1b2352;z-index:5}
+    .brand{font-weight:900;letter-spacing:1px}
+    .container{padding:16px;max-width:980px;margin:auto}
+    .card{background:linear-gradient(180deg,#141a2e,#0f1430);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 10px 30px #0007}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .emote{position:relative;border-radius:16px;overflow:hidden;border:1px solid #26307a}
+    .emote img{width:100%;display:block}
+    .emote button{position:absolute;inset:auto 8px 8px 8px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .admin{border:1px solid #2b356e}
+    .tag{display:inline-block;padding:6px 10px;border-radius:999px;background:#1b2352;color:#cdd6ff;font-size:12px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#141a2e;border:1px solid #2b356e;padding:14px 18px;border-radius:14px;box-shadow:0 10px 30px #0007;animation:pop .3s ease}
+    @keyframes pop{from{transform:translateX(-50%) scale(.8);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="center">
+  <div class="panel">
+    <h1 class="glow">MAURYA</h1>
+    <p>Enter password to access</p>
+    <input id="pass" type="password" placeholder="User Password" />
+    <button onclick="login()">ENTER</button>
+    <div id="err" class="err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div id="profile" class="hidden" style="position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:10">
+    <div style="background:linear-gradient(180deg,#18214a,#0f1430);border-radius:20px;padding:18px;width:90%;max-width:320px;text-align:center;box-shadow:0 20px 60px #0008">
+      <h2 class="glow">VIVEK</h2>
+      <p>Level 100</p>
+      <img src="https://dummyimage.com/200x200/1b2352/ffffff&text=BOT" style="width:120px;border-radius:50%;margin:10px 0" />
+      <div style="display:flex;justify-content:space-around;margin:10px 0">
+        <div>
+          <div class="tag">BR Rank</div>
+          <p class="glow">Grandmaster</p>
+        </div>
+        <div>
+          <div class="tag">CS Rank</div>
+          <p class="glow">Grandmaster</p>
+        </div>
+      </div>
+      <p style="font-size:13px;opacity:.9">subscribe to DROPZONE V</p>
+      <button onclick="closeProfile()">Close</button>
+    </div>
+  </div>
+  <header>
+    <div class="brand glow">MAURYA</div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <span class="tag">Mobile • Gaming Style</span>
+      <h2>Send Emote (UI)</h2>
+      <div class="row">
+        <input id="uid" placeholder="Enter UID" />
+        <input id="team" placeholder="Enter Team Code" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Emotes (GIF)</h2>
+      <div id="grid" class="grid"></div>
+    </div>
+
+    <div id="adminPanel" class="card admin hidden">
+      <h2>Admin Panel</h2>
+      <p>Admin only • Edit emotes (saved on this device)</p>
+      <textarea id="adminData" rows="6"></textarea>
+      <button class="secondary" onclick="saveAdmin()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const USER_PASSWORD = '9090';
+  const ADMIN_PASSWORD = 'admin9090';
+  const KEY = 'maurya_emotes';
+
+  const defaultEmotes = [
+    {name:'Booyah', img:'https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif'},
+    {name:'Dance', img:'https://media.giphy.com/media/l0HlPjezGYalZJ0e0/giphy.gif'},
+    {name:'Wave', img:'https://media.giphy.com/media/26tPoyDhjiJ2g7rEs/giphy.gif'},
+    {name:'Laugh', img:'https://media.giphy.com/media/3ohzdIuqJoo8QdKlnW/giphy.gif'}
+  ];
+
+  function login(){
+    const p = document.getElementById('pass').value;
+    if(p === USER_PASSWORD){
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      loadEmotes();
+      askAdmin();
+    } else {
+      document.getElementById('err').innerText = 'Wrong password';
+    }
+  }
+
+  function askAdmin(){
+    const ap = prompt('Enter ADMIN password (Cancel if not admin)');
+    if(ap === ADMIN_PASSWORD){
+      document.getElementById('adminPanel').classList.remove('hidden');
+    }
+  }
+
+  function loadEmotes(){
+    const data = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultEmotes;
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    data.forEach(e => {
+      const d = document.createElement('div');
+      d.className = 'emote';
+      d.innerHTML = `<img src="${e.img}" alt="${e.name}"><button onclick="sendEmote('${e.name}')">${e.name}</button>`;
+      grid.appendChild(d);
+    });
+    document.getElementById('adminData').value = JSON.stringify(data, null, 2);
+  }
+
+  function toast(msg){
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerText = msg;
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(),2500);
+  }
+
+  function sendEmote(name){
+    const uid = document.getElementById('uid').value.trim();
+    const team = document.getElementById('team').value.trim();
+
+    if(!uid){
+      toast('Please enter your UID');
+      return;
+    }
+    if(!team){
+      toast('Please enter Team Code');
+      return;
+    }
+
+    toast(`VIVEK (Lv. 100) joined Team Lobby • Code: ${team}`);
+    setTimeout(()=>{
+      toast(`VIVEK (Lv. 100) is performing: ${name}`);
+    },1000);
+  }
+
+  function openProfile(){
+    document.getElementById('profile').classList.remove('hidden');
+  }
+
+  function closeProfile(){
+    document.getElementById('profile').classList.add('hidden');
+  }`);
+    },1200);
+  }`);
+    },1200);
+  }
+
+  function saveAdmin(){
+    try{
+      const json = JSON.parse(document.getElementById('adminData').value);
+      localStorage.setItem(KEY, JSON.stringify(json));
+      loadEmotes();
+      toast('Admin changes saved');
+    } catch(e){
+      alert('Invalid JSON');
+    }
+  }
+</script>
+</body>
+</html>
